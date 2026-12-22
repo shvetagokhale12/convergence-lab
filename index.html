@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Convergence Lab</title>
+  <meta name="claude:search" content="An interactive economics dashboard testing whether poorer countries catch up with richer ones across about 200 economies, with switchable charts, a Solow model simulator, and 2030 UN Sustainable Development Goal target checks for child mortality, electricity, poverty and water. Looks like a data-journalism atlas with a warm paper theme and dark mode." />
+  <meta name="description" content="Are poorer countries catching up? An interactive test of unconditional convergence across 199 economies, with a Solow simulator, a 2030 target check and daily country headlines." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2330'/%3E%3Cpath d='M5 8 Q16 8 27 22' stroke='%23e8743b' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M5 24 Q16 24 27 22' stroke='%23f3eee4' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script>try{var t=localStorage.getItem('cl-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the charts</a>
+  <header class="top">
+    <div class="wrap top__in">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--ink)"/><path d="M5 8 Q16 8 27 22" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M5 24 Q16 24 27 22" stroke="var(--paper)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        <span>Convergence Lab</span>
+      </div>
+      <nav class="top__nav" aria-label="Sections">
+        <a href="#explorer">Explorer</a><a href="#sdg">SDG targets</a><a href="#solow">Solow model</a><a href="#clubs">Regions</a><a href="#method">Method</a>
+      </nav>
+      <button id="theme" class="ghost" type="button" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap">
+      <p class="eyebrow">Conditional convergence, tested on <span id="h-n">199</span> economies</p>
+      <h1 id="verdict">Are poorer countries catching up?</h1>
+      <p class="lede" id="verdict-sub"></p>
+    </section>
+
+    <section class="wrap controls" id="explorer" aria-label="Filters">
+      <div class="ctl ctl--period">
+        <div class="ctl__label">Period <output id="period-out"></output></div>
+        <div class="dual">
+          <label>From <input id="start" type="range" min="1990" max="2020" step="1" /></label>
+          <label>To <input id="end" type="range" min="2000" max="2025" step="1" /></label>
+        </div>
+        <div class="chips" id="presets"></div>
+        <p class="note" id="prov" hidden>2025 values are provisional and cover fewer countries.</p>
+      </div>
+      <div class="ctl">
+        <div class="ctl__label">Regions <span class="hint">cross-filters every chart</span></div>
+        <div class="chips" id="region-chips"></div>
+        <div class="chips" id="group-chips"></div>
+      </div>
+    </section>
+
+    <section class="wrap kpis" id="kpis" aria-live="polite"></section>
+
+    <section class="wrap grid">
+      <article class="card card--main">
+        <div class="card__bar">
+          <div class="seg" id="visual-seg" role="group" aria-label="Chart type"></div>
+          <label class="sel">Measure <select id="measure"></select></label>
+          <div class="seg seg--sm" id="aux-seg" role="group" aria-label="Options" hidden></div>
+        </div>
+        <h2 class="card__title" id="chart-title"></h2>
+        <p class="card__sub" id="chart-sub"></p>
+        <div class="chartbox"><canvas id="chart" role="img" aria-label="Chart"></canvas></div>
+        <p class="note" id="chart-note"></p>
+      </article>
+
+      <aside class="card card--country" id="country" aria-live="polite">
+        <label class="search">Country
+          <input id="country-input" list="country-list" autocomplete="off" spellcheck="false" placeholder="Type a country…" />
+          <datalist id="country-list"></datalist>
+        </label>
+        <div id="country-body"></div>
+      </aside>
+    </section>
+
+    <section class="wrap card sdg" id="sdg" aria-label="SDG targets">
+      <p class="eyebrow">Target vs achieved</p>
+      <h2 class="card__title">Will countries hit the 2030 goals at today's pace?</h2>
+      <p class="card__sub">Each country's recent trend is projected to 2030 and compared with the official SDG target. The region chips and G20 filter above apply here too.</p>
+      <div class="chips" id="sdg-chips" role="group" aria-label="Indicator"></div>
+      <p class="goal" id="sdg-goal"></p>
+      <p class="note caveat" id="sdg-caveat" hidden></p>
+      <div class="kpis kpis--in" id="sdg-kpis" aria-live="polite"></div>
+      <div class="card__bar" style="margin-top:22px">
+        <div class="seg" id="sdg-visual" role="group" aria-label="Chart type"></div>
+        <div class="seg seg--sm" id="sdg-aux" role="group" aria-label="Options" hidden></div>
+      </div>
+      <h3 class="card__title sub" id="sdg-title"></h3>
+      <p class="card__sub" id="sdg-sub"></p>
+      <div class="chartbox"><canvas id="sdg-chart" role="img" aria-label="SDG chart"></canvas></div>
+      <p class="note" id="sdg-note"></p>
+    </section>
+
+    <section class="wrap grid grid--2" id="solow">
+      <article class="card">
+        <p class="eyebrow">The theory</p>
+        <h2 class="card__title">Solow simulator</h2>
+        <p class="card__sub">Same technology and savings: the poor economy catches up. Give it a lower savings rate and it converges to a lower level instead. That second case is conditional convergence.</p>
+        <div class="chartbox chartbox--sm"><canvas id="solow-chart" role="img" aria-label="Solow catch-up paths"></canvas></div>
+        <div class="solow-read" id="solow-read"></div>
+      </article>
+      <article class="card">
+        <div class="seg" id="solow-mode" role="group" aria-label="Scenario"></div>
+        <div class="sliders" id="solow-sliders"></div>
+      </article>
+    </section>
+
+    <section class="wrap card" id="clubs">
+      <p class="eyebrow">What the conditioning does</p>
+      <h2 class="card__title">Each region has its own steady state</h2>
+      <p class="card__sub" id="clubs-sub"></p>
+      <div class="clubs">
+        <div class="chartbox chartbox--sm"><canvas id="clubs-chart" role="img" aria-label="Convergence slope by region"></canvas></div>
+        <div class="table-wrap"><table id="clubs-table"></table></div>
+      </div>
+    </section>
+
+    <section class="wrap method card" id="method">
+      <h2 class="card__title">Method and sources</h2>
+      <div class="method__cols">
+        <div>
+          <h3>What is tested</h3>
+          <p>Conditional β-convergence: regress each country's average annual growth of GDP per person, <i>(ln y<sub>T</sub> − ln y<sub>0</sub>)/T</i>, on its starting income ln y<sub>0</sub> and on region effects. A negative slope means that, among countries with the same steady state, poorer ones grew faster. The speed of convergence comes from <i>b = −(1 − e<sup>−λT</sup>)/T</i>, and the half-life is ln 2 / λ.</p>
+          <p>Region effects stand in for differences in savings, schooling and institutions. They are a coarse control: more controls can be added as data become available. The raw slope without any control is shown beside it as a baseline.</p>
+        </div>
+        <div>
+          <h3>Data</h3>
+          <p id="source"></p>
+          <p>Aggregates (World, income groups, World Bank regions) are removed. Only countries with data in both the start and end year enter a regression. Growth is continuously compounded and within about 0.1 percentage points of the usual annual rate at typical growth levels. Regression p-values are classical OLS, without robust errors.</p>
+        </div>
+        <div>
+          <h3>Targets and news</h3>
+          <p id="sdg-method"></p>
+          <p>The 7% benchmark comes from SDG target 8.1 (GDP growth for least developed countries). It is a GDP target, so it is applied here to GDP per person, which is a stricter test. "Half of U.S. income" is a convergence goal of this app, not an official target. Headlines are fetched once a day per country; they give context and do not change the numbers.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot"><span>Built for exploring convergence. Numbers refresh when the World Bank publishes new data.</span></footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
